@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Caricamento Anagrafiche</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f0f2f5;
+            font-family: 'Inter', sans-serif;
+        }
+        .main-container {
+            display: flex;
+            gap: 30px;
+            padding: 40px;
+            justify-content: center;
+            align-items: flex-start;
+            flex-wrap: wrap; /* Per gestire schermi più piccoli */
+        }
+        .upload-box {
+            background-color: #fff;
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.07);
+            padding: 30px;
+            width: 100%;
+            max-width: 500px;
+            transition: all 0.3s ease;
+        }
+        .upload-box:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.1);
+        }
+        .upload-box h2 {
+            font-weight: 700;
+            margin-bottom: 25px;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+        }
+        .upload-box .icon {
+            font-size: 2rem;
+            margin-right: 15px;
+        }
+        .form-label {
+            font-weight: 600;
+            color: #555;
+        }
+        .btn-custom {
+            font-weight: 600;
+            padding: 10px 20px;
+        }
+
+        /* --- Stili per il box NON COMPLIANT (Rosso) --- */
+        .box-non-compliant {
+            border-top: 5px solid #dc3545;
+        }
+        .box-non-compliant h2 {
+            color: #dc3545;
+        }
+        .box-non-compliant .btn-custom {
+            background-color: #dc3545;
+            border-color: #dc3545;
+        }
+
+        /* --- Stili per il box COMPLIANT (Verde) --- */
+        .box-compliant {
+            border-top: 5px solid #198754;
+        }
+        .box-compliant h2 {
+            color: #198754;
+        }
+        .box-compliant .btn-custom {
+            background-color: #198754;
+            border-color: #198754;
+        }
+
+        /* --- STILI LOADER --- */
+        .loader {
+            display: none; /* Aggiunto per nasconderlo inizialmente */
+            margin: 15px auto 0; /* Aggiunto per centrarlo un po' */
+            width: 120px;
+            height: 150px;
+            background-color: #fff;
+            background-repeat: no-repeat;
+            background-image: linear-gradient(#ddd 50%, #bbb 51%),
+                linear-gradient(#ddd, #ddd), linear-gradient(#ddd, #ddd),
+                radial-gradient(ellipse at center, #aaa 25%, #eee 26%, #eee 50%, #0000 55%),
+                radial-gradient(ellipse at center, #aaa 25%, #eee 26%, #eee 50%, #0000 55%),
+                radial-gradient(ellipse at center, #aaa 25%, #eee 26%, #eee 50%, #0000 55%);
+            background-position: 0 20px, 45px 0, 8px 6px, 55px 3px, 75px 3px, 95px 3px;
+            background-size: 100% 4px, 1px 23px, 30px 8px, 15px 15px, 15px 15px, 15px 15px;
+            position: relative;
+            border-radius: 6%;
+            animation: shake 3s ease-in-out infinite;
+            transform-origin: 60px 180px;
+            }
+            .loader:before {
+            content: "";
+            position: absolute;
+            left: 5px;
+            top: 100%;
+            width: 7px;
+            height: 5px;
+            background: #aaa;
+            border-radius: 0 0 4px 4px;
+            box-shadow: 102px 0 #aaa;
+            }
+
+            .loader:after {
+            content: "";
+            position: absolute;
+            width: 95px;
+            height: 95px;
+            left: 0;
+            right: 0;
+            margin: auto;
+            bottom: 20px;
+            background-color: #bbdefb;
+            background-image: 
+                linear-gradient( to right, #0004 0%, #0004 49%, #0000 50%, #0000 100% ),
+                linear-gradient(135deg, #64b5f6 50%, #607d8b 51%);
+            background-size: 30px 100%, 90px 80px;
+            border-radius: 50%;
+            background-repeat: repeat, no-repeat;
+            background-position: 0 0;
+            box-sizing: border-box;
+            border: 10px solid #DDD;
+            box-shadow: 0 0 0 4px #999 inset, 0 0 6px 6px #0004 inset;
+            animation: spin 3s ease-in-out infinite;
+            }
+
+            @keyframes spin {
+            0% { transform: rotate(0deg) }
+            50% { transform: rotate(360deg) }
+            75% { transform: rotate(750deg) }
+            100% { transform: rotate(1800deg) }
+            }
+            @keyframes shake {
+            65%, 80%, 88%, 96% { transform: rotate(0.5deg) }
+            50%, 75%, 84%, 92% { transform: rotate(-0.5deg) }
+            0%, 50%, 100%  { transform: rotate(0) }
+            }
+    </style>
+</head>
+<body>
+
+    <div class="container mt-4">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        {% for category, message in messages %}
+            <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+        {% endif %}
+    {% endwith %}
+    </div>
+
+    <div class="main-container">
+
+        <div class="upload-box box-non-compliant">
+            <h2>
+                <span class="icon">&#10060;</span> Caricamento Anagrafiche Non Compliant
+            </h2>
+            <p class="text-muted mb-4">
+                Usa questo modulo per caricare le anagrafiche dei clienti che non hanno fornito tutti i consensi. La colonna di riferimento per la Partita IVA è fissa.
+            </p>
+
+            <form action="/upload-non-compliant" method="post" enctype="multipart/form-data">
+                <input type="hidden" name="column_name" value="P.Iva">
+                <div class="mb-3">
+                    <label for="fileUploadNonCompliant" class="form-label">Seleziona il file Excel</label>
+                    <input class="form-control" type="file" id="fileUploadNonCompliant" name="excel_file" accept=".xls,.xlsx.csv" required>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-custom w-100">
+                    Carica Anagrafiche Non Compliant
+                </button>
+                <div class="loader"></div>
+            </form>
+        </div>
+
+        <div class="upload-box box-compliant">
+            <h2>
+                <span class="icon">&#9989;</span> Caricamento Anagrafiche Compliant
+            </h2>
+            <p class="text-muted mb-4">
+                Usa questo modulo per caricare le anagrafiche dei clienti che hanno fornito tutti i consensi. La colonna di riferimento per la Partita IVA è fissa.
+            </p>
+            <form action="/upload-compliant" method="post" enctype="multipart/form-data">
+                <input type="hidden" name="column_name" value="P.Iva">
+                <div class="mb-3">
+                    <label for="fileUploadCompliant" class="form-label">Seleziona il file Excel</label>
+                    <input class="form-control" type="file" id="fileUploadCompliant" name="excel_file" accept=".xls,.xlsx,.csv" required>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-custom w-100">
+                    Carica Anagrafiche Compliant
+                </button>
+                <div class="loader"></div>
+            </form>
+        </div>
+
+    </div>
+
+    <script>
+        document.querySelectorAll('form').forEach(form => {
+            form.addEventListener('submit', (e) => {
+                // Trova il pulsante e il loader specifici di questo form
+                const button = form.querySelector('button[type="submit"]');
+                const loader = form.querySelector('.loader');
+                
+                // Nascondi il pulsante e mostra il loader
+                if(button) button.style.display = 'none';
+                if(loader) loader.style.display = 'block';
+            });
+        });
+    </script>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>
